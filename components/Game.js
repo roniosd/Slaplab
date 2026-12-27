@@ -277,6 +277,7 @@ export default function Game() {
             <p className="mb-2 inline-block rotate-[-3deg] rounded-lg bg-[#ffd166] px-3 py-1 text-sm font-extrabold text-pine">⚠️ ফান অ্যালার্ট!</p>
             <h2 id="disclaimer-title" className="text-2xl font-black leading-tight tracking-tight sm:text-3xl lg:text-4xl">গালে না, শুধু স্ক্রিনে চাপ!</h2>
             <div className="mt-3 space-y-2 text-sm font-medium leading-snug text-pine/80 sm:mt-4 sm:space-y-3 sm:text-base sm:leading-relaxed">
+              <p>বউ, এক্স-বউ, বয়ফ্রেন্ড বা গার্লফ্রেন্ড—যার ওপর যত রাগ জমে আছে, সবাইকে এখানে ভার্চুয়ালি জবাব দিয়ে মনটা হালকা করে নিন! 😄</p>
               <p>এটা একদম <span className="font-extrabold text-[#d93a34]">মজার জন্য বানানো</span> ভার্চুয়াল slap game—বাস্তবে কাউকে চড় দেওয়ার লাইসেন্স না কিন্তু! 😄 আপনার বসকেও আগে জিজ্ঞেস করে নেবেন, তবে এখানে ভার্চুয়ালি একটু মজা করা যাবে।</p>
               <p>চরিত্র বেছে নিয়ে <span className="font-extrabold text-[#d93a34]">Slap</span> চাপুন, অথবা Spacebar টিপুন। বন্ধুর ওপর মজা করে ভার্চুয়ালি রাগ ঝাড়ুন, কিংবা বসের ওপর জমে থাকা অভিমানটা এখানে এসে হালকা করে নিন—সবই কিন্তু স্ক্রিনে, বাস্তবে নয়! 😜</p>
               <p className="rounded-2xl border-2 border-dashed border-pine/25 bg-white/50 px-3 py-2 sm:px-4 sm:py-3">🔒 আপনার ছবি শুধু এই ডিভাইসেই থাকে—কোথাও স্টোর বা আপলোড হয় না।</p>
