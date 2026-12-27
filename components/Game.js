@@ -288,8 +288,6 @@ export default function Game() {
       <div className="absolute inset-0 cursor-pointer touch-manipulation" onPointerDown={onStagePointerDown} data-ready={ready}>
         <AvatarScene ref={scene} characterId={character.id} photo={photo} onSwing={onSwing} onContact={onContact} onVoice={onVoice} onPhotoError={onPhotoError} onReady={onReady} />
       </div>
-      {!ready && <p role="status" className="pointer-events-none absolute inset-x-0 top-[38%] text-center text-lg">{character.name}-কে আনা হচ্ছে…</p>}
-
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6">
         <div>
           <h1 className="text-lg font-bold tracking-tight sm:text-xl">SlapLab</h1>
