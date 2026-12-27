@@ -18,13 +18,22 @@ const release = (event) => { if (event.detail > 0) event.currentTarget.blur(); }
  * Starts from the character the photo is already closest to, across every proportion
  * the fitter will go on to match. The less the mesh has to move, the more of the
  * person's own face survives the trip.
+ *
+ * Hair counts for as much here as the whole shape of the face, because it is the one
+ * thing about someone that painting their photo onto a head cannot carry: whoever is
+ * picked, that is the hair the avatar is stuck with. Hair past the jaw also settles
+ * which of the two voices answers, there being nothing else in a still photo that
+ * says so with any confidence.
  */
-const closestCharacter = (photoLandmarks, avatars) => {
-  const target = faceProportions(photoLandmarks);
-  return CHARACTERS.reduce((best, item) => {
-    const score = shapeDistance(target, faceProportions(avatars[item.id]));
+const closestCharacter = (photo, avatars) => {
+  const target = faceProportions(photo.landmarks);
+  const length = photo.hair?.bald ? 0 : photo.hair?.length ?? 0;
+  const offered = CHARACTERS.filter((item) => item.auto !== false);
+  const pool = length > 0.5 ? offered.filter((item) => item.voice === "high") : offered;
+  return pool.reduce((best, item) => {
+    const score = shapeDistance(target, faceProportions(avatars[item.id])) + Math.abs(length - item.hair) * 1.6;
     return score < best.score ? { item, score } : best;
-  }, { item: CHARACTERS[0], score: Infinity }).item;
+  }, { item: pool[0], score: Infinity }).item;
 };
 
 // Where a line can land without covering the counter, the controls or the preview.
@@ -37,7 +46,7 @@ const SPOTS = [
   { x: 68, y: 56, tilt: -2 }
 ];
 const SHOUT_MS = 2600;
-export const CREDIT = { name: "Roni", site: "softbin.com.bd", url: "https://softbin.com.bd/our-team/roni-dev" };
+export const CREDIT = { name: "Roni Dev", site: "softbin.com.bd", url: "https://softbin.com.bd/our-team/roni-dev" };
 let lastSpot = -1;
 const nextSpot = () => {
   let i = Math.floor(Math.random() * (SPOTS.length - 1));
@@ -73,6 +82,7 @@ export default function Game() {
   const file = useRef(null);
   const sounds = useRef(null);
   const upload = useRef(0);
+  const picked = useRef(false); // whether the player has chosen a character themselves
   const total = useRef(0); // the count, readable without re-binding the key handler
   const shout = useRef({ id: 0, timers: new Set() });
 
@@ -107,7 +117,7 @@ export default function Game() {
   const onVoice = useCallback(() => {
     sounds.current?.voice(voicePitch.current);
     const text = randomDialogue();
-    sounds.current?.say(text); // spoken too, where the browser has a Bengali voice
+    sounds.current?.say(text, voicePitch.current); // spoken too, where the browser has a Bengali voice
     const id = (shout.current.id += 1);
     setShouts((list) => [...list.slice(-2), { id, text, spot: nextSpot() }]);
     const timer = setTimeout(() => {
@@ -217,9 +227,13 @@ export default function Game() {
       try {
         const response = await fetch("/models/face-landmarks.json");
         const data = await response.json();
-        const matched = closestCharacter(result.landmarks, data.avatars);
-        setReady(false);
-        setCharacter(matched);
+        // Only until the player says which they want: after that the photo reshapes
+        // whoever is on screen, so asking for a woman doesn't get a man's voice back.
+        if (!picked.current) {
+          const matched = closestCharacter(result, data.avatars);
+          setReady(false);
+          setCharacter(matched);
+        }
       } catch (error) {
         console.error("Unable to match avatar shape", error);
       }
@@ -230,6 +244,7 @@ export default function Game() {
         }
         return { ...result, preview: URL.createObjectURL(chosen) };
       });
+      setMessage({ text: "আরও মজার ও সুন্দর মিলের জন্য মডেল বদলে বদলে দেখুন—যেটা আপনার ছবির সঙ্গে বেশি সিমিলার লাগে, সেটাই ব্যবহার করুন!" });
     } catch (error) {
       if (ticket !== upload.current) return;
       if (!(error instanceof PhotoError)) console.error(error);
@@ -240,6 +255,7 @@ export default function Game() {
   };
 
   const choose = (next) => {
+    picked.current = true;
     if (next.id === character.id) return;
     setReady(false);
     setCharacter(next);
