@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const bricolage = localFont({ src: "./fonts/bricolage-grotesque.woff2", weight: "200 800", variable: "--font-bricolage", display: "swap" });
@@ -41,5 +42,5 @@ export const metadata = {
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#173534" };
 
 export default function RootLayout({ children }) {
-  return <html lang="bn" className={bricolage.variable}><body>{children}</body></html>;
+  return <html lang="bn" className={bricolage.variable}><body>{children}<Analytics /></body></html>;
 }
